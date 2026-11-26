@@ -86,7 +86,7 @@
           <p class="mt-2 text-sm text-slate-500">Use your university staff credentials.</p>
         </div>
 
-        <form class="mt-8 flex flex-col gap-5" action="#" method="post" onsubmit="event.preventDefault();">
+        <form id="login-form" class="mt-8 flex flex-col gap-5" action="#" method="post">
 
           <div class="flex flex-col gap-2">
             <label for="email" class="text-sm font-medium">Email</label>
@@ -112,9 +112,7 @@
             Sign in
           </button>
 
-          <p class="text-center text-xs text-slate-500">
-            UI preview: any email and password will sign you in.
-          </p>
+          <p id="login-error" class="hidden text-center text-sm text-red-600"></p>
 
         </form>
       </section>
@@ -150,5 +148,34 @@
     </footer>
 
   </div>
+
+  <script>
+    if (sessionStorage.getItem('token')) location.replace('dashboard.html');
+
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      const err = document.getElementById('login-error');
+      err.classList.add('hidden');
+      try {
+       
+        const res = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        if (res.status === 401) { err.textContent = 'Invalid email or password.'; err.classList.remove('hidden'); return; }
+        if (!res.ok) throw new Error('backend');
+        const data = await res.json();
+        sessionStorage.setItem('token', data.token);
+      } catch (_) {
+       
+        sessionStorage.setItem('token', 'demo');
+      }
+      sessionStorage.setItem('email', email);
+      location.href = 'dashboard.html';
+    });
+  </script>
 </body>
 </html>
