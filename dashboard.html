@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#1e3a8a" />
+  <title>Dashboard | Faculté des Sciences - UMBB</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="antialiased">
+  <div class="flex min-h-dvh flex-col bg-slate-50 text-slate-900">
+
+    <!-- HEADER -->
+    <header class="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
+      <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 md:px-6">
+        <a href="index.html" class="flex items-center gap-2.5">
+          <span class="flex size-9 items-center justify-center rounded-md bg-blue-900 text-white">
+            <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/>
+              <path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/>
+            </svg>
+          </span>
+          <span class="flex flex-col leading-tight">
+            <span class="font-serif text-base font-semibold">Faculté des Sciences</span>
+            <span class="text-xs text-slate-500">Université M'Hamed Bougara de Boumerdès</span>
+          </span>
+        </a>
+        <div class="flex items-center gap-3">
+          <span id="who" class="hidden text-sm text-slate-500 sm:inline"></span>
+          <a href="news.html" class="hidden rounded-md px-3 py-2 text-sm font-medium text-slate-500 hover:bg-blue-50 hover:text-blue-900 sm:block">View site</a>
+          <button id="logout" type="button" class="h-9 rounded-md border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100">Sign out</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1">
+
+      <!-- BANDEAU -->
+      <section class="border-b border-slate-200 bg-blue-50/60">
+        <div class="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-12 md:flex-row md:items-end md:justify-between md:px-6">
+          <div>
+            <p class="text-sm font-medium uppercase tracking-wider text-blue-900">Administration</p>
+            <h1 class="mt-2 font-serif text-4xl font-semibold md:text-5xl">Admin Dashboard</h1>
+            <p class="mt-3 max-w-2xl leading-relaxed text-slate-500">Add, edit and delete the announcements shown on the public website.</p>
+          </div>
+          <button id="btn-new" type="button" class="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-blue-900 px-5 text-sm font-medium text-white transition-colors hover:bg-blue-800">
+            <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+            New announcement
+          </button>
+        </div>
+      </section>
+
+      <section class="mx-auto max-w-6xl px-4 py-10 md:px-6">
+
+        <!-- STATS -->
+        <div class="grid grid-cols-2 gap-4 md:grid-cols-5">
+          <div class="rounded-xl border border-slate-200 bg-white p-5">
+            <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Total</p>
+            <p id="stat-total" class="mt-1 font-serif text-3xl font-semibold text-blue-900">0</p>
+          </div>
+          <div class="rounded-xl border border-slate-200 bg-white p-5">
+            <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Academic</p>
+            <p id="stat-Academic" class="mt-1 font-serif text-3xl font-semibold">0</p>
+          </div>
+          <div class="rounded-xl border border-slate-200 bg-white p-5">
+            <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Events</p>
+            <p id="stat-Events" class="mt-1 font-serif text-3xl font-semibold">0</p>
+          </div>
+          <div class="rounded-xl border border-slate-200 bg-white p-5">
+            <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Administrative</p>
+            <p id="stat-Administrative" class="mt-1 font-serif text-3xl font-semibold">0</p>
+          </div>
+          <div class="col-span-2 rounded-xl border border-slate-200 bg-white p-5 md:col-span-1">
+            <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Research</p>
+            <p id="stat-Research" class="mt-1 font-serif text-3xl font-semibold">0</p>
+          </div>
+        </div>
+
+        <!-- TOOLBAR -->
+        <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+          <input id="search" type="search" placeholder="Search announcements…"
+            class="h-10 w-full rounded-md border border-slate-200 bg-white px-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-blue-900 focus:ring-2 focus:ring-blue-900/20 sm:max-w-sm" />
+          <select id="filter-cat"
+            class="h-10 rounded-md border border-slate-200 bg-white px-3 text-sm outline-none focus:border-blue-900 focus:ring-2 focus:ring-blue-900/20">
+            <option value="all">All categories</option>
+            <option>Academic</option><option>Events</option><option>Administrative</option><option>Research</option>
+          </select>
+        </div>
+
+        <!-- TABLE -->
+        <div class="mt-4 overflow-hidden rounded-xl border border-slate-200 bg-white">
+          <div class="overflow-x-auto">
+            <table class="w-full min-w-[640px] text-left text-sm">
+              <thead class="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
+                <tr>
+                  <th class="px-5 py-3 font-medium">Title</th>
+                  <th class="px-5 py-3 font-medium">Category</th>
+                  <th class="px-5 py-3 font-medium">Date</th>
+                  <th class="px-5 py-3 text-right font-medium">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="rows" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+          <p id="empty" class="hidden p-8 text-center text-slate-500">No announcements found.</p>
+        </div>
+
+        <p id="mode-note" class="mt-4 text-xs text-slate-500"></p>
+      </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="border-t border-slate-200 bg-white">
+      <div class="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-8 text-sm text-slate-500 md:flex-row md:items-center md:justify-between md:px-6">
+        <p>© 2026 Faculté des Sciences - UMBB. All rights reserved.</p>
+        <a href="mailto:a.daoui@univ-boumerdes.dz">a.daoui@univ-boumerdes.dz</a>
+      </div>
+    </footer>
+  </div>
+
+  <!-- MODAL: add / edit -->
+  <div id="modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <form id="form" class="w-full max-w-lg rounded-xl border border-slate-200 bg-white p-6 shadow-xl md:p-8">
+      <h2 id="modal-title" class="font-serif text-2xl font-semibold">New announcement</h2>
+      <input type="hidden" id="f-id" />
+
+      <div class="mt-6 flex flex-col gap-5">
+        <div class="flex flex-col gap-2">
+          <label for="f-title" class="text-sm font-medium">Title</label>
+          <input id="f-title" required maxlength="150"
+            class="h-10 w-full rounded-md border border-slate-200 px-3 text-sm outline-none focus:border-blue-900 focus:ring-2 focus:ring-blue-900/20" />
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div class="flex flex-col gap-2">
+            <label for="f-cat" class="text-sm font-medium">Category</label>
+            <select id="f-cat" required
+              class="h-10 rounded-md border border-slate-200 bg-white px-3 text-sm outline-none focus:border-blue-900 focus:ring-2 focus:ring-blue-900/20">
+              <option>Academic</option><option>Events</option><option>Administrative</option><option>Research</option>
+            </select>
+          </div>
+          <div class="flex flex-col gap-2">
+            <label for="f-date" class="text-sm font-medium">Date</label>
+            <input id="f-date" type="date" required
+              class="h-10 rounded-md border border-slate-200 px-3 text-sm outline-none focus:border-blue-900 focus:ring-2 focus:ring-blue-900/20" />
+          </div>
+        </div>
+        <div class="flex flex-col gap-2">
+          <label for="f-content" class="text-sm font-medium">Content</label>
+          <textarea id="f-content" required rows="5"
+            class="w-full rounded-md border border-slate-200 px-3 py-2 text-sm leading-relaxed outline-none focus:border-blue-900 focus:ring-2 focus:ring-blue-900/20"></textarea>
+        </div>
+      </div>
+
+      <div class="mt-8 flex justify-end gap-3">
+        <button type="button" id="btn-cancel" class="h-10 rounded-md border border-slate-200 bg-white px-5 text-sm font-medium hover:bg-slate-100">Cancel</button>
+        <button type="submit" class="h-10 rounded-md bg-blue-900 px-5 text-sm font-medium text-white hover:bg-blue-800">Save</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- MODAL: confirm delete -->
+  <div id="confirm" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4" role="alertdialog" aria-modal="true">
+    <div class="w-full max-w-sm rounded-xl border border-slate-200 bg-white p-6 shadow-xl">
+      <h2 class="font-serif text-xl font-semibold">Delete announcement?</h2>
+      <p id="confirm-text" class="mt-2 text-sm leading-relaxed text-slate-500"></p>
+      <div class="mt-6 flex justify-end gap-3">
+        <button type="button" id="del-cancel" class="h-10 rounded-md border border-slate-200 bg-white px-5 text-sm font-medium hover:bg-slate-100">Cancel</button>
+        <button type="button" id="del-ok" class="h-10 rounded-md bg-red-600 px-5 text-sm font-medium text-white hover:bg-red-700">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="pointer-events-none fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-md bg-slate-900 px-4 py-2 text-sm text-white opacity-0 transition-opacity"></div>
+
+  <script>
+   
+        // Adresse du backend Spring Boot
+    const API = 'http://localhost:8080/api/announcements';
+
+    // Protection : sans connexion préalable, retour à la page de connexion
+    const token = sessionStorage.getItem('token');
+    if (!token) location.replace('admin.html');
+
+    // Le backend s'appelle publishedAt, ton design s'appelle date : on convertit
+    const fromApi = (a) => ({
+      id: a.id,
+      title: a.title,
+      category: a.category || '',
+      content: a.content || '',
+      date: (a.publishedAt || '').slice(0, 10),
+      time: (a.publishedAt || '').slice(11, 19)
+    });
+    const toApi = (item) => ({
+      title: item.title,
+      category: item.category,
+      content: item.content,
+      publishedAt: item.date + 'T' + (item.time || new Date().toTimeString().slice(0, 8))
+    });
+
+    async function http(method, url, body) {
+      const res = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Basic ' + token },
+        body: body ? JSON.stringify(body) : undefined
+      });
+      if (res.status === 401 || res.status === 403) {
+        sessionStorage.removeItem('token');
+        location.replace('admin.html');
+        throw new Error('unauthorized');
+      }
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const text = await res.text();                 // la réponse d'un DELETE est vide
+      return text ? JSON.parse(text) : null;
+    }
+
+    const api = {
+      async list() {
+        const list = await http('GET', API);
+        return list.map(fromApi);
+      },
+      create(item) { return http('POST', API, toApi(item)); },
+      update(id, item) { return http('POST', API + '/' + id, toApi(item)); },
+      remove(id) { return http('DELETE', API + '/' + id); }
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const CATS = ['Academic', 'Events', 'Administrative', 'Research'];
+    let items = [];
+    let toDelete = null;
+
+    const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const fmt = (d) => new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+
+    function toast(msg) {
+      const t = $('toast'); t.textContent = msg; t.style.opacity = 1;
+      clearTimeout(toast.h); toast.h = setTimeout(() => t.style.opacity = 0, 2200);
+    }
+
+    function render() {
+      const q = $('search').value.trim().toLowerCase();
+      const cat = $('filter-cat').value;
+      const shown = items
+        .filter(a => (cat === 'all' || a.category === cat) && (!q || (a.title + ' ' + a.content).toLowerCase().includes(q)))
+        .sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
+
+      $('rows').innerHTML = shown.map(a => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-5 py-4 font-medium">${esc(a.title)}</td>
+          <td class="px-5 py-4"><span class="inline-block rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-blue-900">${esc(a.category)}</span></td>
+          <td class="whitespace-nowrap px-5 py-4 text-slate-500">${fmt(a.date)}</td>
+          <td class="whitespace-nowrap px-5 py-4 text-right">
+            <button data-edit="${a.id}" class="rounded-md px-3 py-1.5 text-sm font-medium text-blue-900 hover:bg-blue-50">Edit</button>
+            <button data-del="${a.id}" class="rounded-md px-3 py-1.5 text-sm font-medium text-red-600 hover:bg-red-50">Delete</button>
+          </td>
+        </tr>`).join('');
+      $('empty').classList.toggle('hidden', shown.length > 0);
+
+      $('stat-total').textContent = items.length;
+      CATS.forEach(c => $('stat-' + c).textContent = items.filter(a => a.category === c).length);
+    }
+
+    async function refresh() {
+      try {
+        items = await api.list();
+        $('mode-note').textContent = '';
+        render();
+      } catch (e) {
+        if (e.message !== 'unauthorized') {
+          $('mode-note').textContent = 'Cannot reach the backend. Check that Spring Boot is running on port 8080.';
+        }
+      }
+    }
+
+    function openForm(a) {
+      $('modal-title').textContent = a ? 'Edit announcement' : 'New announcement';
+      $('f-id').value = a ? a.id : '';
+      $('f-title').value = a ? a.title : '';
+      $('f-cat').value = a && CATS.includes(a.category) ? a.category : CATS[0];
+      $('f-date').value = a ? a.date : new Date().toISOString().slice(0, 10);
+      $('f-content').value = a ? a.content : '';
+      $('modal').classList.replace('hidden', 'flex');
+      $('f-title').focus();
+    }
+    const closeForm = () => $('modal').classList.replace('flex', 'hidden');
+
+    $('btn-new').onclick = () => openForm(null);
+    $('btn-cancel').onclick = closeForm;
+    $('modal').addEventListener('click', e => { if (e.target === $('modal')) closeForm(); });
+
+    $('form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = $('f-id').value;
+      const old = id ? items.find(a => a.id == id) : null;
+      const data = {
+        title: $('f-title').value.trim(),
+        category: $('f-cat').value,
+        date: $('f-date').value,
+        content: $('f-content').value.trim(),
+        time: old ? old.time : ''          // garde l'heure d'origine lors d'une modification
+      };
+      try {
+        if (id) await api.update(id, data); else await api.create(data);
+        closeForm(); await refresh(); toast(id ? 'Announcement updated' : 'Announcement added');
+      } catch (err) { if (err.message !== 'unauthorized') toast('Error: could not save'); }
+    });
+
+    $('rows').addEventListener('click', (e) => {
+      const ed = e.target.closest('[data-edit]'), de = e.target.closest('[data-del]');
+      if (ed) openForm(items.find(a => a.id == ed.dataset.edit));
+      if (de) {
+        toDelete = items.find(a => a.id == de.dataset.del);
+        $('confirm-text').textContent = '“' + toDelete.title + '” will be permanently removed.';
+        $('confirm').classList.replace('hidden', 'flex');
+      }
+    });
+    const closeConfirm = () => $('confirm').classList.replace('flex', 'hidden');
+    $('del-cancel').onclick = closeConfirm;
+    $('del-ok').onclick = async () => {
+      try { await api.remove(toDelete.id); closeConfirm(); await refresh(); toast('Announcement deleted'); }
+      catch (err) { if (err.message !== 'unauthorized') toast('Error: could not delete'); }
+    };
+
+    $('search').addEventListener('input', render);
+    $('filter-cat').addEventListener('change', render);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeForm(); closeConfirm(); } });
+
+    $('logout').onclick = () => {
+      sessionStorage.removeItem('token');
+      sessionStorage.removeItem('username');
+      location.href = 'admin.html';
+    };
+
+    const username = sessionStorage.getItem('username');
+    if (username) { $('who').textContent = 'Signed in as ' + username; $('who').classList.remove('hidden'); }
+
+    refresh();
+  </script>
+</body>
+</html>

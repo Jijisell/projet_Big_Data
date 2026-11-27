@@ -86,13 +86,13 @@
           <p class="mt-2 text-sm text-slate-500">Use your university staff credentials.</p>
         </div>
 
-        <form class="mt-8 flex flex-col gap-5" action="#" method="post" onsubmit="event.preventDefault();">
+        <form id="login-form" class="mt-8 flex flex-col gap-5" action="#" method="post">
 
           <div class="flex flex-col gap-2">
-            <label for="email" class="text-sm font-medium">Email</label>
+            <label for="email" class="text-sm font-medium">Username</label>
             <input
-              id="email" name="email" type="email" required autocomplete="email"
-              placeholder="admin@univ-boumerdes.dz"
+              id="email" name="username" type="text" required autocomplete="username"
+              placeholder="Enter your username"
               class="h-10 w-full rounded-md border border-slate-200 bg-white px-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-blue-900 focus:ring-2 focus:ring-blue-900/20"
             />
           </div>
@@ -100,7 +100,7 @@
           <div class="flex flex-col gap-2">
             <label for="password" class="text-sm font-medium">Password</label>
             <input
-              id="password" name="password" type="password" required autocomplete="current-password"
+              id="password" name="password" type="password" required autocomplete="current-password" placeholder="Enter your password"
               class="h-10 w-full rounded-md border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-blue-900 focus:ring-2 focus:ring-blue-900/20"
             />
           </div>
@@ -112,9 +112,7 @@
             Sign in
           </button>
 
-          <p class="text-center text-xs text-slate-500">
-            UI preview: any email and password will sign you in.
-          </p>
+          <p id="login-msg" class="text-center text-sm text-slate-500" role="status"></p>
 
         </form>
       </section>
@@ -150,5 +148,45 @@
     </footer>
 
   </div>
+
+  <!-- Connexion de l'admin au backend Spring Boot -->
+  <script>
+    const API_BASE = 'http://localhost:8080';
+
+    const form = document.getElementById('login-form');
+    const msg = document.getElementById('login-msg');
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();           // empêche la page de se recharger
+
+      const username = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const token = btoa(username + ':' + password);   // identifiant:mot de passe encodés
+
+      msg.className = 'text-center text-sm text-slate-500';
+      msg.textContent = 'Connexion en cours…';
+
+      try {
+        const response = await fetch(API_BASE + '/api/auth/check', {
+          headers: { 'Authorization': 'Basic ' + token }
+        });
+
+        if (response.ok) {
+          sessionStorage.setItem('token', token);
+          sessionStorage.setItem('username', username);
+          msg.className = 'text-center text-sm font-medium text-green-700';
+          msg.textContent = 'Connexion réussie. Bienvenue ' + username + '.';
+                    setTimeout(() => { location.href = 'dashboard.html'; }, 600);
+        } else {
+          sessionStorage.removeItem('token');
+          msg.className = 'text-center text-sm font-medium text-red-600';
+          msg.textContent = 'Identifiant ou mot de passe incorrect.';
+        }
+      } catch (error) {
+        msg.className = 'text-center text-sm font-medium text-red-600';
+        msg.textContent = 'Impossible de joindre le serveur. Vérifie que le backend est lancé.';
+      }
+    });
+  </script>
 </body>
 </html>
