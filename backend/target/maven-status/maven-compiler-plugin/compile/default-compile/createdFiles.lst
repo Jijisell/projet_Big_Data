@@ -1,0 +1,11 @@
+com\example\demo\DemoApplication.class
+com\example\demo\repository\DepartmentRepository.class
+com\example\demo\controller\AnnouncementController.class
+com\example\demo\model\Department.class
+com\example\demo\service\DepartmentService.class
+com\example\demo\service\AnnouncementService.class
+com\example\demo\controller\DepartmentController.class
+com\example\demo\config\DataSeeder.class
+com\example\demo\model\Announcement.class
+com\example\demo\repository\AnnouncementRepository.class
+com\example\demo\config\SecurityConfig.class
